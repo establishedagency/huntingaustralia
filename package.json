@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test scripts/verify-assets.test.ts"
+    "test": "tsx --test scripts/verify-assets.test.ts scripts/events.test.ts"
   },
   "dependencies": {
     "next": "^15.5.7",

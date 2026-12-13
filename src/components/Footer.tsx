@@ -19,6 +19,7 @@ export function Footer() {
               <li><Link href="/animals">Animals</Link></li>
               <li><Link href="/armory">Armory</Link></li>
               <li><Link href="/areas">Areas</Link></li>
+              <li><Link href="/events">Events</Link></li>
             </ul>
           </div>
           <div>
