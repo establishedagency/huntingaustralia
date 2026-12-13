@@ -10,6 +10,7 @@ const links = [
   { href: "/gun-shops", label: "Gun shops" },
   { href: "/shooting-ranges", label: "Shooting ranges" },
   { href: "/states", label: "States" },
+  { href: "/events", label: "Events" },
   { href: "/journal", label: "Journal" },
 ];
 
