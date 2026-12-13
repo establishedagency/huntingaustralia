@@ -131,3 +131,7 @@ export const states: StateRecord[] = [
 export function getState(code: string): StateRecord | undefined {
   return states.find((state) => state.code === code);
 }
+
+export function stateName(short: string): string {
+  return states.find((state) => state.short === short)?.name ?? short;
+}

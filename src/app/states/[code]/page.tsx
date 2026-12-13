@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Banner } from "@/components/Banner";
 import { animals } from "@/lib/animals";
+import { gunShopHref, gunShopsInState } from "@/lib/gun-shops";
 import { statePhoto } from "@/lib/media";
 import { getState, states } from "@/lib/states";
 
@@ -24,6 +25,7 @@ export default async function StatePage({ params }: { params: Promise<Params> })
   const state = getState(code);
   if (!state) notFound();
   const related = animals.filter((animal) => animal.states.includes(state.code));
+  const shops = gunShopsInState(state.short);
 
   return (
     <>
@@ -49,6 +51,9 @@ export default async function StatePage({ params }: { params: Promise<Params> })
             <p>
               <a href={state.url}>{state.authority}</a>
             </p>
+            <p>
+              <Link href={`/news?state=${state.short}`}>News from {state.name}</Link>
+            </p>
             {state.code === "vic" ? (
               <p>
                 <Link href="/areas">Victorian public land, in five tenures</Link>
@@ -65,6 +70,35 @@ export default async function StatePage({ params }: { params: Promise<Params> })
               ))}
             </ul>
           </aside>
+        </div>
+      </section>
+      <section className="section state-shops" id="gun-shops">
+        <div className="wrap">
+          <div className="section-head">
+            <h2>Gun shops in {state.short}</h2>
+            <p>
+              {shops.length > 0
+                ? `${shops.length} dealers, gunsmiths and stores with a gun counter. Ring before you travel.`
+                : "No shops are listed for this state yet."}
+            </p>
+          </div>
+          {shops.length > 0 ? (
+            <ul className="shop-index">
+              {shops.map((shop) => (
+                <li key={shop.id}>
+                  <Link href={gunShopHref(shop)}>
+                    <strong>{shop.name}</strong>
+                    <span>
+                      {shop.suburb} · {shop.kind}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="side-more">
+            <Link href="/gun-shops">Search every gun shop by town or service</Link>
+          </p>
         </div>
       </section>
     </>
