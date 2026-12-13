@@ -147,49 +147,41 @@ test("filter activity, phone links and result counts", () => {
   assert.equal(resultCountLabel(0, 8, "range", "ranges"), "0 of 8 ranges");
 });
 
-test("gun shop starter data is a labelled placeholder set", () => {
+test("gun shop data is sourced, unique and searchable", () => {
   assert.equal(gunShops.length, gunShopCards.length);
-  assert.ok(gunShops.length >= 3);
+  assert.ok(gunShops.length >= 100);
   const ids = new Set<string>();
   for (const shop of gunShops) {
-    assert.equal(ids.has(shop.id), false);
+    assert.equal(ids.has(shop.id), false, `duplicate id ${shop.id}`);
     ids.add(shop.id);
+    assert.match(shop.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
     assert.ok(DIRECTORY_STATES.includes(shop.state));
-    assert.ok(shop.services.length > 0);
+    assert.ok(shop.name.trim().length > 0);
+    assert.ok(shop.suburb.trim().length > 0, `${shop.id} has no suburb`);
+    assert.ok(shop.summary.trim().length > 0, `${shop.id} has no summary`);
+    assert.ok(shop.sources.length > 0, `${shop.id} has no sources`);
+    for (const source of shop.sources) assert.match(source.url, /^https?:\/\//);
+    assert.match(shop.lastChecked, /^\d{4}-\d{2}-\d{2}$/);
+    if (shop.website) assert.match(shop.website, /^https?:\/\//);
+    if (shop.postcode) assert.match(shop.postcode, /^\d{4}$/);
     for (const service of shop.services) assert.ok(GUN_SHOP_SERVICES.includes(service));
-    assert.ok(shop.hours.trim().length > 0);
     const prepared = toGunShopCard(shop);
+    assert.equal(prepared.isExample, false);
+    assert.equal(prepared.href, `/gun-shops/${shop.id}`);
     assert.equal(prepared.searchText.includes(shop.name), true);
     assert.equal(prepared.searchText.includes(shop.suburb), true);
     assert.equal(prepared.searchText.includes(shop.postcode), true);
-    assert.equal(prepared.searchText.includes(shop.region), true);
     assert.equal(prepared.searchText.includes(shop.address), true);
-    assert.equal(prepared.searchText.includes(shop.notes), true);
     for (const service of shop.services) assert.equal(prepared.searchText.includes(service), true);
-    if (!shop.isExample) continue;
-    assert.match(shop.name, /^Example /);
-    assert.match(shop.address, /Example Street/);
-    assert.match(shop.notes, /Not a real/);
-    assert.equal(shop.phone, null);
-    assert.equal(shop.website, null);
-    assert.equal(prepared.phone, null);
-    assert.equal(prepared.website, null);
-  }
-
-  const examplesOnly = gunShops.every((shop) => shop.isExample);
-  if (examplesOnly) {
-    for (const state of DIRECTORY_STATES) assert.ok(gunShops.some((shop) => shop.state === state));
-    for (const service of GUN_SHOP_SERVICES) {
-      assert.ok(gunShops.some((shop) => shop.services.includes(service)));
-    }
   }
 
   assert.deepEqual(
     DIRECTORY_STATES,
     states.map((state) => state.short),
   );
-  const optics = filterDirectory(gunShopCards, filters("optics", { state: ["VIC"] }));
-  assert.ok(optics.some((item) => item.id === "example-metro-counter"));
+  const dubbo = filterDirectory(gunShopCards, filters("dubbo", { state: ["NSW"] }));
+  assert.ok(dubbo.length > 0);
+  assert.ok(dubbo.every((item) => item.state === "NSW"));
 });
 
 test("shooting range starter data is a labelled placeholder set", () => {

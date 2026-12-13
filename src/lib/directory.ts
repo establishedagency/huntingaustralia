@@ -23,6 +23,8 @@ export type DirectoryFact = {
 export type DirectoryCard = {
   id: string;
   name: string;
+  /** Optional page for this listing. The card title links to it. */
+  href?: string;
   state: string;
   suburb: string;
   postcode: string;

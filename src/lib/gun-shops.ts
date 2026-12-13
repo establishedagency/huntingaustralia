@@ -5,32 +5,19 @@ import {
   type FilterGroup,
   DIRECTORY_STATES,
 } from "./directory";
+import { gunShopRecords } from "./gun-shop-data";
 import { stateName } from "./states";
 
 /**
  * Gun shop directory.
  *
- * Add real shops to the `gunShops` array. One object per shop.
- * Set `isExample` to false and use the shop's own name, street and phone.
- * Do not invent a business name, a phone number, or a street address.
+ * The shop list lives in `gun-shop-data.ts`, generated from the research file
+ * by `data/source/gun-shops/publish.mjs` in the static-site repo. Edit the
+ * research or the script, then run it again, rather than editing that file.
  *
- * Copy this shape:
- *
- * {
- *   id: "suburb-shop-name",          // unique slug: lowercase, hyphens
- *   name: "Shop name",
- *   state: "VIC",                    // VIC | NSW | QLD | SA | WA | TAS | NT | ACT
- *   suburb: "Suburb",
- *   postcode: "3000",                // four-digit postcode
- *   region: "Gippsland",             // broader area; included in search
- *   address: "1 High Street",        // street address only, no suburb
- *   phone: "(03) 9123 4567",         // text shown on the card, or null
- *   website: "https://example.com",  // absolute http(s) URL, or null
- *   services: ["Firearms", "Ammunition"],
- *   hours: "Mon–Fri 9am–5pm, Sat 9am–12pm",
- *   notes: "Transfers by appointment.",
- *   isExample: false,
- * }
+ * Every shop carries the sources its details came from and the date it was
+ * checked. Do not invent a business name, a phone number, or a street address.
+ * Leave a field empty when no source gives it.
  *
  * `services` must use one or more of these labels, spelled exactly:
  *   Firearms
@@ -40,11 +27,6 @@ import { stateName } from "./states";
  *   Gunsmithing
  *   Transfers & Licensing
  *   Apparel & Gear
- *
- * Listings with `isExample: true` are placeholders. The page badges them
- * "Example listing" and shows a notice while any placeholder remains.
- * Placeholder entries must not carry a real business name, phone number,
- * website, or street address. Delete them once real shops are in the file.
  */
 
 export const GUN_SHOP_SERVICES = [
@@ -59,147 +41,74 @@ export const GUN_SHOP_SERVICES = [
 
 export type GunShopService = (typeof GUN_SHOP_SERVICES)[number];
 
-export type GunShop = {
+export type GunShopBranch = {
+  address: string;
+  suburb: string;
+  state: string;
+  postcode: string;
+  phone: string | null;
+};
+
+export type GunShopSource = { label: string; url: string };
+
+export type GunShopRecord = {
+  /** Unique slug, also the page address: /gun-shops/<id> */
   id: string;
   name: string;
+  /** Plain description such as "Gun shop", "Gunsmith" or "Hunting and fishing store". */
+  kind: string;
   state: DirectoryState;
   suburb: string;
   postcode: string;
-  region: string;
+  /** Street address only, no suburb. Empty when no source gives one. */
   address: string;
   phone: string | null;
   website: string | null;
   services: readonly GunShopService[];
+  /** Other things the shop sells or does, in a short phrase. */
+  otherServices: string;
+  /** Empty when no source gives opening hours. */
   hours: string;
-  notes: string;
-  isExample: boolean;
+  /** One or two sentences, written from the sources. */
+  summary: string;
+  branches: readonly GunShopBranch[];
+  sources: readonly GunShopSource[];
+  /** ISO date the details were last checked. */
+  lastChecked: string;
 };
 
-const exampleNote =
-  "Placeholder only. Not a real dealer, address or phone number. Safe to delete when a real shop is added.";
+export type GunShop = GunShopRecord;
 
-export const gunShops: readonly GunShop[] = [
-  {
-    id: "example-metro-counter",
-    name: "Example Metro Counter",
-    state: "VIC",
-    suburb: "Exampleton",
-    postcode: "0000",
-    region: "Example coast",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Firearms", "Ammunition", "Optics"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-tableland-bench",
-    name: "Example Tableland Bench",
-    state: "NSW",
-    suburb: "Sample Creek",
-    postcode: "0001",
-    region: "Example highlands",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Gunsmithing", "Transfers & Licensing"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-coastal-press",
-    name: "Example Coastal Press",
-    state: "QLD",
-    suburb: "Placeholder Bay",
-    postcode: "0002",
-    region: "Example coast",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Reloading", "Ammunition"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-plains-outfitter",
-    name: "Example Plains Outfitter",
-    state: "SA",
-    suburb: "Specimen Flat",
-    postcode: "0003",
-    region: "Example plains",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Apparel & Gear", "Firearms"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-inland-smith",
-    name: "Example Inland Smith",
-    state: "WA",
-    suburb: "Dummy Siding",
-    postcode: "0004",
-    region: "Example inland",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Gunsmithing", "Optics"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-ridge-counter",
-    name: "Example Ridge Counter",
-    state: "TAS",
-    suburb: "Mock Ridge",
-    postcode: "0005",
-    region: "Example ranges",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Firearms", "Optics", "Apparel & Gear"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-scrub-store",
-    name: "Example Scrub Store",
-    state: "NT",
-    suburb: "Stand-in Crossing",
-    postcode: "0006",
-    region: "Example scrub",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Ammunition", "Transfers & Licensing"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-  {
-    id: "example-camp-counter",
-    name: "Example Camp Counter",
-    state: "ACT",
-    suburb: "Trial Camp",
-    postcode: "0007",
-    region: "Example tableland",
-    address: "Example Street (not a real address)",
-    phone: null,
-    website: null,
-    services: ["Reloading", "Apparel & Gear", "Firearms"],
-    hours: "Not published — example listing",
-    notes: exampleNote,
-    isExample: true,
-  },
-];
+export const gunShops: readonly GunShop[] = gunShopRecords;
+
+export function getGunShop(id: string): GunShop | undefined {
+  return gunShops.find((shop) => shop.id === id);
+}
+
+export function gunShopsInState(state: string): GunShop[] {
+  const code = state.toUpperCase();
+  return gunShops
+    .filter((shop) => shop.state === code)
+    .slice()
+    .sort((a, b) => a.suburb.localeCompare(b.suburb) || a.name.localeCompare(b.name));
+}
+
+export function gunShopHref(shop: Pick<GunShop, "id">): string {
+  return `/gun-shops/${shop.id}`;
+}
+
+/** "77 Victoria Street, Dubbo NSW 2830", skipping any part that is missing. */
+export function fullAddress(place: { address: string; suburb: string; state: string; postcode: string }): string {
+  const locality = [place.suburb, place.state, place.postcode].filter(Boolean).join(" ");
+  return [place.address, locality].filter(Boolean).join(", ");
+}
+
+/** "14 December 2026" from "2026-12-14". */
+export function checkedDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${d} ${months[m - 1]} ${y}`;
+}
 
 export const gunShopFilterGroups: readonly FilterGroup[] = [
   { id: "state", label: "State or territory", options: DIRECTORY_STATES },
@@ -217,29 +126,31 @@ export function toGunShopCard(shop: GunShop): DirectoryCard {
   return {
     id: shop.id,
     name: shop.name,
+    href: gunShopHref(shop),
     state: shop.state,
     suburb: shop.suburb,
     postcode: shop.postcode,
-    region: shop.region,
+    region: shop.kind,
     address: shop.address,
     phone,
     website,
     tags: shop.services,
     tagLabel: "Services",
-    facts: [{ label: "Hours", value: shop.hours }],
-    notes: shop.notes,
-    isExample: shop.isExample,
+    facts: shop.hours ? [{ label: "Hours", value: shop.hours }] : [],
+    notes: shop.summary,
+    isExample: false,
     searchText: buildSearchText([
       shop.name,
+      shop.kind,
       shop.suburb,
       shop.postcode,
-      shop.region,
       shop.address,
       shop.state,
       stateName(shop.state),
       shop.services,
-      shop.hours,
-      shop.notes,
+      shop.otherServices,
+      shop.branches.map((branch) => branch.suburb),
+      shop.summary,
     ]),
     facets: {
       state: shop.state,

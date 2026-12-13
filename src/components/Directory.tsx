@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { ClaimDialog, type ClaimDraft } from "@/components/ClaimDialog";
 import { type ListingType } from "@/lib/claims";
@@ -209,7 +210,7 @@ export function Directory({
             <li key={card.id}>
               <article className="listing-card">
                 <div className="listing-card-top">
-                  <h2>{card.name}</h2>
+                  <h2>{card.href ? <Link href={card.href}>{card.name}</Link> : card.name}</h2>
                   <div className="listing-badges">
                     <span className="state-badge">{card.state}</span>
                     {card.isExample ? <span className="example-badge">Example listing</span> : null}
@@ -218,11 +219,11 @@ export function Directory({
                 <p className="meta">
                   {card.suburb} {card.postcode}
                 </p>
-                <p className="listing-region">{card.region}</p>
+                {card.region ? <p className="listing-region">{card.region}</p> : null}
                 <dl className="listing-facts">
                   <div>
                     <dt>Address</dt>
-                    <dd>{card.address}</dd>
+                    <dd>{card.address || <span className="listing-missing">Not listed</span>}</dd>
                   </div>
                   {card.facts.map((fact) => (
                     <div key={fact.label}>
@@ -264,6 +265,11 @@ export function Directory({
                   </div>
                 ) : null}
                 {card.notes ? <p className="listing-notes">{card.notes}</p> : null}
+                {card.href ? (
+                  <p className="listing-more">
+                    <Link href={card.href}>Full listing and sources</Link>
+                  </p>
+                ) : null}
                 <button type="button" className="btn btn-line claim-button" onClick={() => openCardClaim(card)}>
                   Claim this listing
                 </button>

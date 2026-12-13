@@ -6,7 +6,7 @@ import { gunShopCards, gunShopFilterGroups } from "@/lib/gun-shops";
 export const metadata: Metadata = {
   title: "Gun shops",
   description:
-    "Search Australian gun shops by name, suburb, postcode, region and service. Example listings are placeholders until real dealers are added.",
+    "Search Australian gun shops, gunsmiths and stores with a gun counter by name, town, postcode and service. Every listing shows where its details came from.",
 };
 
 export default function GunShopsPage() {
