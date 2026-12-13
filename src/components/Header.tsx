@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CloseNavOnNavigate } from "@/components/CloseNavOnNavigate";
 import { BRAND } from "@/lib/media";
 
 const links = [
@@ -6,6 +7,8 @@ const links = [
   { href: "/animals", label: "Animals" },
   { href: "/armory", label: "Armory" },
   { href: "/areas", label: "Areas" },
+  { href: "/gun-shops", label: "Gun shops" },
+  { href: "/shooting-ranges", label: "Shooting ranges" },
   { href: "/states", label: "States" },
   { href: "/journal", label: "Journal" },
 ];
@@ -13,6 +16,7 @@ const links = [
 export function Header() {
   return (
     <header className="nav">
+      <CloseNavOnNavigate />
       <div className="wrap nav-inner">
         <Link href="/" className="logo" aria-label="Hunting Australia home">
           <img src={BRAND.logoLight} alt="" width={276} height={42} />
