@@ -51,6 +51,9 @@ export default async function StatePage({ params }: { params: Promise<Params> })
             <p>
               <a href={state.url}>{state.authority}</a>
             </p>
+            <p>
+              <Link href={`/news?state=${state.short}`}>News from {state.name}</Link>
+            </p>
             {state.code === "vic" ? (
               <p>
                 <Link href="/areas">Victorian public land, in five tenures</Link>

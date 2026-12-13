@@ -29,6 +29,7 @@ export function Footer() {
               <li><Link href="/gun-shops">Gun shops</Link></li>
               <li><Link href="/shooting-ranges">Shooting ranges</Link></li>
               <li><Link href="/states/vic">Victoria</Link></li>
+              <li><Link href="/news">News</Link></li>
               <li><Link href="/journal">Journal</Link></li>
               <li><Link href="/about">About</Link></li>
             </ul>
