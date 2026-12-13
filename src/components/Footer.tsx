@@ -26,6 +26,7 @@ export function Footer() {
             <ul>
               <li><Link href="/states">States and territories</Link></li>
               <li><Link href="/states/vic">Victoria</Link></li>
+              <li><Link href="/news">News</Link></li>
               <li><Link href="/journal">Journal</Link></li>
               <li><Link href="/about">About</Link></li>
             </ul>
