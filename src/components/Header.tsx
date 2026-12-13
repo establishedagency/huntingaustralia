@@ -7,6 +7,7 @@ const links = [
   { href: "/armory", label: "Armory" },
   { href: "/areas", label: "Areas" },
   { href: "/states", label: "States" },
+  { href: "/news", label: "News" },
   { href: "/journal", label: "Journal" },
 ];
 
